@@ -1,0 +1,49 @@
+services:
+  aibot:
+    build:
+      context: ./libs
+      dockerfile: Dockerfile
+    container_name: meowchat_aibot
+    restart: unless-stopped
+    environment:
+      - API_URL=http://api:8000
+      - GOOGLE_API_TOKEN=${GOOGLE_API_TOKEN:-}
+      - BOT_PASSWORD=${BOT_PASSWORD:-supersecret}
+    depends_on:
+      - api
+
+  api:
+    build: .
+    container_name: meowchat_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - MONGO_DB_NAME=meowchat
+      - ENDPOINT=${ENDPOINT:-http://localhost:8000}
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - GOOGLE_API_TOKEN=${GOOGLE_API_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+      - ./media:/app/upload
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:7
+    container_name: meowchat_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_data:

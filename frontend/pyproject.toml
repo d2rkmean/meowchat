@@ -1,0 +1,43 @@
+tool.poetry.package-mode = false
+
+[project]
+name = "messanger-frontend"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "d2rkmean",email = "artyom_darkmean@hotmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.11, <3.12"
+dependencies = [
+    "flet (>=0.85.3,<0.86.0)",
+    "pynacl (>=1.6.2,<2.0.0)",
+    "aiohttp (>=3.14.0,<4.0.0)",
+    "websockets"
+]
+
+[dependency-groups]
+dev = [
+    "ruff (>=0.15.18,<0.16.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.flet]
+product = "MeowChat"
+bundle_id = "org.d2rkmean.meowchat"
+
+[tool.flet.app]
+path = "src"
+
+[tool.flet.android]
+min_sdk_version = 24
+target_sdk_version = 36
+adaptive_icon_background = "#0d0d0d"
+
+[tool.flet.android.manifest_application]
+usesCleartextTraffic = "true"
+allowBackup = "true"
